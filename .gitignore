@@ -1,0 +1,22 @@
+# .NET build output
+[Bb]in/
+[Oo]bj/
+[Aa]rtifacts/
+
+# Test output
+[Tt]est[Rr]esults/
+
+# IDE and user-specific files
+.idea/
+.vs/
+.vscode/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Logs and packages
+*.log
+*.nupkg
+*.snupkg
+ConsoleApp_Student/
