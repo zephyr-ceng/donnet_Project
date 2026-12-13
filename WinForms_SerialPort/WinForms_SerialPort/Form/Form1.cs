@@ -1,5 +1,6 @@
 using WinForms_SerialPort.Services;
 using System.IO.Ports;
+using WinForms_SerialPort.untils;
 
 namespace WinForms_SerialPort;
 
@@ -13,6 +14,7 @@ public partial class Form1 : Form
         InitializeComponent(); // 创建窗体
         serialService.DataReceived += OnSerialDataReceived; // 数据更新
         InitSerialConfig(); // 端口检测
+        InitDataMode(); // 数据显示模式初始化
     }
 
     /// <summary>
@@ -20,22 +22,27 @@ public partial class Form1 : Form
     /// </summary>
     /// <remarks>从工作线程调用时，会将操作封送到 UI 线程。</remarks>
     /// <param name="data">要追加到文本框中的串口数据。</param>
-    private void OnSerialDataReceived(string data)
+    private void OnSerialDataReceived(byte[] data)
     {
         // InvokeRequired 属性用于检查当前线程是否是创建控件的线程。如果不是，则需要使用 Invoke 方法将操作封送到 UI 线程。
         if (InvokeRequired)
         {
-            Invoke(new Action<string>(OnSerialDataReceived), data);
+            Invoke(() => OnSerialDataReceived(data));
             return;
         }
-        richTextBox.AppendText($"[RX] {data}{Environment.NewLine}"
-);
+
+        string displayData = string.Equals(cmbReceiveMode.Text, "HEX", StringComparison.OrdinalIgnoreCase)
+            ? DataConverter.BytesToHex(data)
+            : DataConverter.BytesToString(data);
+
+        richTextBox.AppendText($"[RX]: {displayData}{Environment.NewLine}");
+        UpdateStatistics();
     }
 
     private void btnSend_Click(object sender, EventArgs e)
     {
-        var inputText = txtinput.Text;
-        if (inputText == null || inputText.Trim().Length == 0 || string.IsNullOrWhiteSpace(inputText))
+        string inputText = txtinput.Text;
+        if (string.IsNullOrWhiteSpace(inputText))
         {
             MessageBox.Show("请输入数据");
             return;
@@ -46,15 +53,32 @@ public partial class Form1 : Form
             MessageBox.Show("请先打开串口");
             return;
         }
+
+
+        // 处理发送数据的逻辑，根据选择的发送模式（HEX 或 ASCII）进行不同的处理
         try
         {
-            serialService.SendData(inputText);
-            richTextBox.AppendText($"TX：{inputText}{Environment.NewLine}");
+            // 如果为 HEX 模式，则将输入的十六进制字符串转换为字节数组并发送；如果为 ASCII 模式，则直接发送字符串。
+            if (string.Equals(cmbSendMode.Text, "HEX", StringComparison.OrdinalIgnoreCase))
+            {
+                byte[] data = DataConverter.HexToBytes(inputText);
+                serialService.SendData(data);
+                richTextBox.AppendText($"[TX]：{DataConverter.BytesToHex(data)}{Environment.NewLine}");
+            }
+            else if (string.Equals(cmbSendMode.Text, "ASCII", StringComparison.OrdinalIgnoreCase))
+            {
+                serialService.SendData(inputText);
+                richTextBox.AppendText($"[TX]：{inputText}{Environment.NewLine}");
+            }
+            else
+            {
+                MessageBox.Show("请选择有效的发送格式");
+            }
+            UpdateStatistics();
         }
         catch (Exception ex)
         {
             MessageBox.Show($"发送数据失败：{ex.Message}");
-            return;
         }
 
     }
@@ -93,6 +117,30 @@ public partial class Form1 : Form
         });
 
         cmbBaudRate.SelectedItem = "115200";
+    }
+
+    /// <summary>
+    /// Initializes the send and receive mode options with ASCII and HEX, selecting ASCII by default.
+    /// </summary>
+    private void InitDataMode()
+    {
+        cmbSendMode.Items.Clear();
+        cmbSendMode.Items.AddRange(new object[]
+        {
+            "ASCII",
+            "HEX"
+        });
+
+        cmbSendMode.SelectedIndex = 0;
+
+        cmbReceiveMode.Items.Clear();
+        cmbReceiveMode.Items.AddRange(new object[]
+        {
+            "ASCII",
+            "HEX"
+        });
+
+        cmbReceiveMode.SelectedIndex = 0;
     }
 
     private void btnOpen_Click(object sender, EventArgs e)
@@ -140,4 +188,22 @@ public partial class Form1 : Form
             MessageBox.Show($"串口打开失败：{ex.Message}");
         }
     }
+
+    private void btnResetStatistics_Click(object sender, EventArgs e)
+    {
+        serialService.ResetStatistics();
+
+        UpdateStatistics();
+    }
+
+    private void UpdateStatistics()
+    {
+        lblTxBytes.Text = serialService.TxBytes.ToString();
+        lblRxBytes.Text = serialService.RxBytes.ToString();
+
+        lblTxFrames.Text = serialService.TxFrames.ToString();
+        lblRxFrames.Text = serialService.RxFrames.ToString();
+    }
+
+
 }
