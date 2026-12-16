@@ -7,10 +7,10 @@ using System.Threading;
 
 namespace WinForms_SerialPort.Services
 {
-    public class SerialPortService
+    public class PortManager
     {
         //构造函数的初始化
-        private readonly SerialPort _serialPort;
+        private readonly SerialPort _port;
 
 
         private readonly List<byte> _receiveBuffer = new(); // 存储接收到的数据
@@ -18,35 +18,34 @@ namespace WinForms_SerialPort.Services
         //构造函数
 
         /// <summary>
-        /// Initializes a new instance of the <see cref="SerialPortService"/> class and subscribes to serial
-        /// data-received events.
+        /// 初始化串口通信服务，并订阅串口数据接收事件。
         /// </summary>
-        public SerialPortService()
+        public PortManager()
         {
-            _serialPort = new SerialPort();
-            _serialPort.DataReceived += OnDataReceived; // 订阅数据接收事件
+            _port = new SerialPort();
+            _port.DataReceived += ReadParseIncomingData; // 注册串口数据接收事件处理程序
         }
 
         public event Action<byte[]>? DataReceived; // 数据接收事件
 
-        public bool IsOpen => _serialPort.IsOpen; // 端口状态判断
+        public bool IsOpen => _port.IsOpen; // 端口状态判断
 
 
         /// <summary>
-        /// 事件触发后的处理
+        /// 处理串口数据接收事件。
         /// </summary>
-        /// <param name="sender"></param>
-        /// <param name="e"></param>
-        private void OnDataReceived(object sender, SerialDataReceivedEventArgs e)
+        /// <param name="sender">触发事件的串口对象。</param>
+        /// <param name="e">串口数据接收事件参数。</param>
+        private void ReadParseIncomingData(object sender, SerialDataReceivedEventArgs e)
         {
-            //string data = _serialPort.ReadExisting();
+            //string data = _port.ReadExisting();
             //DataReceived?.Invoke(data); // 订阅后触发
 
 
             try
             {
                 // 1. 获取串口接收缓冲区中当前可读取的字节数
-                int bytesToRead = _serialPort.BytesToRead;
+                int bytesToRead = _port.BytesToRead;
 
                 // 2. 没有可读取的数据时直接结束本次处理
                 if (bytesToRead <= 0)
@@ -56,7 +55,7 @@ namespace WinForms_SerialPort.Services
                 byte[] buffer = new byte[bytesToRead];
 
                 // 4. 从串口读取字节到临时缓冲区，并记录实际读取数量
-                int bytesRead = _serialPort.Read(
+                int bytesRead = _port.Read(
                     buffer,
                     0,
                     buffer.Length
@@ -115,7 +114,7 @@ namespace WinForms_SerialPort.Services
                 // 11. 在锁外通知订阅者，避免回调期间占用接收缓存锁
                 foreach (byte[] frame in completedFrames)
                 {
-                    DataReceived?.Invoke(frame);
+                    DataReceived?.Invoke(frame); // 触发数据接收事件，传递完整数据帧。invoke表示调用事件处理程序，通知订阅者有新的数据帧到达。
                 }
             }
             catch (Exception ex)
@@ -129,26 +128,26 @@ namespace WinForms_SerialPort.Services
 
         public void Open(string portName, int baudRate)
         {
-            if (_serialPort.IsOpen)
+            if (_port.IsOpen)
             {
                 throw new InvalidOperationException("串口已打开");
             }
 
             // 设置串口参数：波特率、数据位、停止位、校验位等
-            _serialPort.PortName = portName;
-            _serialPort.BaudRate = baudRate;
-            _serialPort.DataBits = 8;
-            _serialPort.StopBits = StopBits.One;
-            _serialPort.Parity = Parity.None;
+            _port.PortName = portName;
+            _port.BaudRate = baudRate;
+            _port.DataBits = 8;
+            _port.StopBits = StopBits.One;
+            _port.Parity = Parity.None;
 
-            _serialPort.Open();
+            _port.Open();
         }
 
         public void Close()
         {
-            if (_serialPort.IsOpen)
+            if (_port.IsOpen)
             {
-                _serialPort.Close();
+                _port.Close();
             }
         }
         // SendData可以传输字符串和 hex数据
@@ -167,7 +166,7 @@ namespace WinForms_SerialPort.Services
 
         public void SendData(string data)
         {
-            if (!_serialPort.IsOpen)
+            if (!_port.IsOpen)
             {
                 throw new InvalidOperationException("串口未打开");
             }
@@ -180,9 +179,12 @@ namespace WinForms_SerialPort.Services
             SendData(bytes);
         }
 
+        /// <summary>
+        /// Sends the specified byte array data through the serial port. 
+        /// </summary>
         public void SendData(Byte[] data)
         {
-            if (!_serialPort.IsOpen)
+            if (!_port.IsOpen)
             {
                 throw new InvalidOperationException("串口未打开");
             }
@@ -191,11 +193,15 @@ namespace WinForms_SerialPort.Services
             {
                 return; // 如果数据为空或长度为0，则直接返回，不发送任何数据
             }
-            _serialPort.Write(data, 0, data.Length);
+            _port.Write(data, 0, data.Length);
             Interlocked.Add(ref _txBytes, data.Length);
             Interlocked.Increment(ref _txFrames);
         }
 
+
+        /// <summary>
+        /// Resets the transmitted and received byte and frame counts to zero.
+        /// </summary>
         public void ResetStatistics()
         {
             Interlocked.Exchange(ref _txBytes, 0);

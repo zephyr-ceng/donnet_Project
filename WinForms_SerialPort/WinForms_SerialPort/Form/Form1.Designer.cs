@@ -49,10 +49,13 @@ partial class Form1
         lblRxFrames = new Label();
         btnResetStatistics = new Button();
         groupBoxStatistics = new GroupBox();
-        label2 = new Label();
-        label3 = new Label();
         label4 = new Label();
         label5 = new Label();
+        label3 = new Label();
+        label2 = new Label();
+        saveLog = new Button();
+        IntervalTimeBox = new ComboBox();
+        btnAutoSend = new Button();
         groupBoxStatistics.SuspendLayout();
         SuspendLayout();
         // 
@@ -69,29 +72,30 @@ partial class Form1
         // txtinput
         // 
         txtinput.BorderStyle = BorderStyle.FixedSingle;
-        txtinput.Location = new Point(12, 29);
+        txtinput.Location = new Point(12, 35);
         txtinput.Multiline = true;
         txtinput.Name = "txtinput";
-        txtinput.Size = new Size(462, 120);
+        txtinput.Size = new Size(462, 103);
         txtinput.TabIndex = 1;
         // 
         // btnSend
         // 
-        btnSend.Location = new Point(74, 6);
+        btnSend.Location = new Point(147, 6);
         btnSend.Name = "btnSend";
         btnSend.Size = new Size(75, 23);
         btnSend.TabIndex = 2;
-        btnSend.Text = "显示数据";
+        btnSend.Text = "发送数据";
         btnSend.UseVisualStyleBackColor = true;
         btnSend.Click += btnSend_Click;
         // 
         // richTextBox
         // 
         richTextBox.BorderStyle = BorderStyle.FixedSingle;
-        richTextBox.Location = new Point(486, 29);
+        richTextBox.Location = new Point(486, 35);
         richTextBox.Name = "richTextBox";
-        richTextBox.ScrollBars = RichTextBoxScrollBars.None;
-        richTextBox.Size = new Size(486, 120);
+        richTextBox.ReadOnly = true;
+        richTextBox.ScrollBars = RichTextBoxScrollBars.Vertical;
+        richTextBox.Size = new Size(486, 355);
         richTextBox.TabIndex = 3;
         richTextBox.Text = "";
         // 
@@ -107,7 +111,7 @@ partial class Form1
         // 
         // brtnClear
         // 
-        brtnClear.Location = new Point(548, 3);
+        brtnClear.Location = new Point(622, 4);
         brtnClear.Name = "brtnClear";
         brtnClear.Size = new Size(75, 23);
         brtnClear.TabIndex = 5;
@@ -128,11 +132,11 @@ partial class Form1
         // lblStatus
         // 
         lblStatus.AutoSize = true;
-        lblStatus.Location = new Point(363, 172);
+        lblStatus.Location = new Point(370, 172);
         lblStatus.Name = "lblStatus";
-        lblStatus.Size = new Size(44, 17);
+        lblStatus.Size = new Size(68, 17);
         lblStatus.TabIndex = 11;
-        lblStatus.Text = "未连接";
+        lblStatus.Text = "端口未连接";
         // 
         // comPort
         // 
@@ -172,7 +176,7 @@ partial class Form1
         // cmbSendMode
         // 
         cmbSendMode.FormattingEnabled = true;
-        cmbSendMode.Location = new Point(155, 3);
+        cmbSendMode.Location = new Point(74, 4);
         cmbSendMode.Name = "cmbSendMode";
         cmbSendMode.Size = new Size(67, 25);
         cmbSendMode.TabIndex = 16;
@@ -180,7 +184,7 @@ partial class Form1
         // cmbReceiveMode
         // 
         cmbReceiveMode.FormattingEnabled = true;
-        cmbReceiveMode.Location = new Point(629, 3);
+        cmbReceiveMode.Location = new Point(548, 3);
         cmbReceiveMode.Name = "cmbReceiveMode";
         cmbReceiveMode.Size = new Size(68, 25);
         cmbReceiveMode.TabIndex = 17;
@@ -223,7 +227,7 @@ partial class Form1
         // 
         // btnResetStatistics
         // 
-        btnResetStatistics.Location = new Point(332, 236);
+        btnResetStatistics.Location = new Point(370, 242);
         btnResetStatistics.Name = "btnResetStatistics";
         btnResetStatistics.Size = new Size(75, 23);
         btnResetStatistics.TabIndex = 22;
@@ -241,30 +245,12 @@ partial class Form1
         groupBoxStatistics.Controls.Add(lblRxFrames);
         groupBoxStatistics.Controls.Add(label2);
         groupBoxStatistics.Controls.Add(lblRxBytes);
-        groupBoxStatistics.Location = new Point(486, 172);
+        groupBoxStatistics.Location = new Point(12, 284);
         groupBoxStatistics.Name = "groupBoxStatistics";
-        groupBoxStatistics.Size = new Size(486, 106);
+        groupBoxStatistics.Size = new Size(462, 106);
         groupBoxStatistics.TabIndex = 23;
         groupBoxStatistics.TabStop = false;
         groupBoxStatistics.Text = "串口通信统计";
-        // 
-        // label2
-        // 
-        label2.AutoSize = true;
-        label2.Location = new Point(9, 35);
-        label2.Name = "label2";
-        label2.Size = new Size(80, 17);
-        label2.TabIndex = 24;
-        label2.Text = "发送字节数：";
-        // 
-        // label3
-        // 
-        label3.AutoSize = true;
-        label3.Location = new Point(200, 35);
-        label3.Name = "label3";
-        label3.Size = new Size(80, 17);
-        label3.TabIndex = 25;
-        label3.Text = "接收字节数：";
         // 
         // label4
         // 
@@ -284,11 +270,61 @@ partial class Form1
         label5.TabIndex = 27;
         label5.Text = "接收帧数：";
         // 
+        // label3
+        // 
+        label3.AutoSize = true;
+        label3.Location = new Point(200, 35);
+        label3.Name = "label3";
+        label3.Size = new Size(80, 17);
+        label3.TabIndex = 25;
+        label3.Text = "接收字节数：";
+        // 
+        // label2
+        // 
+        label2.AutoSize = true;
+        label2.Location = new Point(9, 35);
+        label2.Name = "label2";
+        label2.Size = new Size(80, 17);
+        label2.TabIndex = 24;
+        label2.Text = "发送字节数：";
+        // 
+        // saveLog
+        // 
+        saveLog.Location = new Point(897, 6);
+        saveLog.Name = "saveLog";
+        saveLog.Size = new Size(75, 23);
+        saveLog.TabIndex = 24;
+        saveLog.Text = "保存日志";
+        saveLog.UseVisualStyleBackColor = true;
+        saveLog.Click += saveLog_Click;
+        // 
+        // IntervalTimeBox
+        // 
+        IntervalTimeBox.FormattingEnabled = true;
+        IntervalTimeBox.Items.AddRange(new object[] { "100ms", "200ms", "500ms", "1000ms", "2000ms" });
+        IntervalTimeBox.Location = new Point(237, 4);
+        IntervalTimeBox.Name = "IntervalTimeBox";
+        IntervalTimeBox.Size = new Size(121, 25);
+        IntervalTimeBox.TabIndex = 25;
+        // 
+        // btnAutoSend
+        // 
+        btnAutoSend.Location = new Point(370, 5);
+        btnAutoSend.Name = "btnAutoSend";
+        btnAutoSend.Size = new Size(75, 23);
+        btnAutoSend.TabIndex = 26;
+        btnAutoSend.Text = "自动发送";
+        btnAutoSend.UseVisualStyleBackColor = true;
+        btnAutoSend.Click += btnAutoSend_Click;
+        // 
         // Form1
         // 
         AutoScaleDimensions = new SizeF(7F, 17F);
         AutoScaleMode = AutoScaleMode.Font;
         ClientSize = new Size(984, 661);
+        Controls.Add(btnAutoSend);
+        Controls.Add(IntervalTimeBox);
+        Controls.Add(saveLog);
         Controls.Add(groupBoxStatistics);
         Controls.Add(btnResetStatistics);
         Controls.Add(cmbReceiveMode);
@@ -345,4 +381,7 @@ partial class Form1
     private Label label3;
     private Label label4;
     private Label label5;
+    private Button saveLog;
+    private ComboBox IntervalTimeBox;
+    private Button btnAutoSend;
 }

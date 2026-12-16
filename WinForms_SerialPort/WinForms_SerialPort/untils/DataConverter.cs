@@ -10,12 +10,12 @@ namespace WinForms_SerialPort.untils
     internal class DataConverter
     {
         /// <summary>
-        /// 字符转换为字节
+        /// 将表示数字的字符串转换为字节。
         /// </summary>
-        /// <param name="str"></param>
-        /// <returns></returns>
-        /// <exception cref="ArgumentException"></exception>
-        /// <exception cref="FormatException"></exception>
+        /// <param name="str">需要转换的字符串。</param>
+        /// <returns>转换得到的字节值。</returns>
+        /// <exception cref="ArgumentException">输入字符串为空或为 null 时抛出。</exception>
+        /// <exception cref="FormatException">输入字符串不是有效的字节数值时抛出。</exception>
         public static byte stringToByte(string str)
         {
             // 检查输入字符串是否为 null 或空
